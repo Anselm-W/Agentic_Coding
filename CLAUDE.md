@@ -22,7 +22,7 @@ Der aktuelle Plan steht in PLAN.md und wird zu Beginn jeder Session gelesen.
 
 ## Code
 - Funktionen thematisch auf mehrere .py-Dateien aufteilen (z. B. Speicherschicht, Layout, Callbacks).
-- Start: python launch_app.py
+- Start: python launch_app.py <datenordner> (z. B. python launch_app.py test_data)
 - Sprache: Oberfläche, Doku und Antworten auf Deutsch. Variablen- und Funktionsnamen: Englisch
 
 ## Arbeitsweise
@@ -30,7 +30,7 @@ Der aktuelle Plan steht in PLAN.md und wird zu Beginn jeder Session gelesen.
   abgeschlossen und abgesprochen ist.
 - Kleine Schritte, nichts unabgesprochen entwickeln, keine neuen Abhängigkeiten ohne Rückfrage.
 - Keine Kommentare in den Code schreiben. Stattdessen an passenden Stellen den Platzhalter
-  #KOMMENTAR setzen, der User trägt die Kommentare selbst ein.
+  `# KOMMENTAR` setzen (mit Leerzeichen, damit ruff format nichts ändert), der User trägt die Kommentare selbst ein.
 - Git macht ausschließlich der User: Claude führt keine git-Befehle aus.
 
 ## Vorwissen des Users
