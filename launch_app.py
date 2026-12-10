@@ -4,6 +4,7 @@ from pathlib import Path
 from dash import Dash, _dash_renderer
 
 from layout import APP_TITLE, create_layout
+from utils.applications import group_by_status
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -20,7 +21,7 @@ def create_app(data_path: Path) -> Dash:
     # App erstellen
     app = Dash(__name__, title=APP_TITLE)
     _dash_renderer._set_react_version("19.2.4")
-    app.layout = create_layout(data_path)
+    app.layout = create_layout(data_path, group_by_status(data_path))
     return app
 
 
