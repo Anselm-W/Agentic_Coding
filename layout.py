@@ -1,17 +1,55 @@
 from pathlib import Path
 
 import dash_mantine_components as dmc
+from dash import dcc, html
+from dash_iconify import DashIconify
 
-from utils.applications import GROUPS, OTHER, PLANNED, SENT
+from utils.applications import GROUPS, OTHER, PLANNED, SENT, STATUS_OPTIONS
 
 APP_TITLE = "Bewerbungsverwaltung"
 GROUP_COLORS = {PLANNED: "blue", SENT: "yellow", OTHER: "gray"}
+UNASSIGNED_COLOR = "green"
+UNASSIGNED_ICON = "fluent-mdl2:alert-settings"
+ASSIGN_BUTTON_TYPE = "assign-button"
+BOARD_ID = "board"
+BOARD_REFRESH_ID = "board-refresh"
+ASSIGN_MODAL_ID = "assign-modal"
+ASSIGN_NAME_ID = "assign-name"
+ASSIGN_STATUS_ID = "assign-status"
+ASSIGN_DATE_ID = "assign-date"
+ASSIGN_SAVE_ID = "assign-save"
 
 
 def create_application_card(application: dict) -> dmc.Card:
     # dmc.Card für eine Bewerbung erstellen
+    if application.get("unassigned"):
+        return create_unassigned_card(application["name"])
     return dmc.Card(
         dmc.Text(application["name"], fw=500),
+        withBorder=True,
+        shadow="sm",
+        radius="md",
+        padding="sm",
+    )
+
+
+def create_unassigned_card(name: str) -> dmc.Card:
+    # KOMMENTAR
+    return dmc.Card(
+        dmc.Group(
+            [
+                dmc.Text(name, fw=500),
+                dmc.ActionIcon(
+                    DashIconify(icon=UNASSIGNED_ICON, width=20),
+                    id={"type": ASSIGN_BUTTON_TYPE, "name": name},
+                    color=UNASSIGNED_COLOR,
+                    variant="filled",
+                ),
+            ],
+            justify="space-between",
+            wrap="nowrap",
+        ),
+        bg=f"{UNASSIGNED_COLOR}.2",
         withBorder=True,
         shadow="sm",
         radius="md",
@@ -34,22 +72,52 @@ def create_group_column(group: str, applications: list[dict]) -> dmc.Paper:
     )
 
 
-def create_layout(
-    data_path: str | Path, applications: dict[str, list[dict]]
-) -> dmc.MantineProvider:
+def create_board(applications: dict[str, list[dict]]) -> dmc.SimpleGrid:
+    # KOMMENTAR
+    return dmc.SimpleGrid(
+        [create_group_column(group, applications.get(group, [])) for group in GROUPS],
+        cols=3,
+    )
+
+
+def create_assign_modal() -> dmc.Modal:
+    # KOMMENTAR
+    return dmc.Modal(
+        dmc.Stack(
+            [
+                dmc.Autocomplete(
+                    id=ASSIGN_STATUS_ID,
+                    label="Status",
+                    data=list(STATUS_OPTIONS),
+                    required=True,
+                ),
+                dmc.DatePickerInput(
+                    id=ASSIGN_DATE_ID,
+                    label="Datum",
+                    valueFormat="DD.MM.YYYY",
+                    required=True,
+                ),
+                dmc.Button("Speichern", id=ASSIGN_SAVE_ID),
+            ],
+            gap="md",
+        ),
+        id=ASSIGN_MODAL_ID,
+        title="Bewerbung zuordnen",
+        opened=False,
+    )
+
+
+def create_layout(data_path: str | Path) -> dmc.MantineProvider:
     # Layout der App erstellen
     return dmc.MantineProvider(
         dmc.Container(
             [
                 dmc.Title(APP_TITLE, order=1),
                 dmc.Text(f"Datenordner: {data_path}", c="dimmed", mb="md"),
-                dmc.SimpleGrid(
-                    [
-                        create_group_column(group, applications.get(group, []))
-                        for group in GROUPS
-                    ],
-                    cols=3,
-                ),
+                html.Div(id=BOARD_ID),
+                create_assign_modal(),
+                dcc.Store(id=BOARD_REFRESH_ID, data=0),
+                dcc.Store(id=ASSIGN_NAME_ID),
             ],
             size="lg",
             py="md",

@@ -15,7 +15,7 @@ Der aktuelle Plan steht in PLAN.md und wird zu Beginn jeder Session gelesen.
 - Die Bewerbungsdaten liegen in einem Ordner außerhalb dieses Repos. Der Pfad wird bei
   jedem Start der App ausgewählt. Niemals echte Bewerbungsdaten ins Repo legen, es liegt eine Dummy-Bewerbung drin.
 - Pro Bewerbung ein Unterordner mit:
-  info.json (Randinfos wie Bewerbungsstatus), Cv.tex, Anschreiben.tex, Cv.pdf,
+  info.json (Randinfos wie Bewerbungsstatus), CV.tex, Anschreiben.tex, CV.pdf,
   Anschreiben.pdf, foto_platzhalter.png, notizen.md
 - Alle Lese- und Schreibzugriffe laufen über eine eigene Speicherschicht. Layout und
   Callbacks greifen nie direkt auf Dateien zu (erleichtert den späteren Wechsel auf eine DB).
