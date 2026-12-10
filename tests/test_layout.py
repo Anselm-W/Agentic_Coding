@@ -1,14 +1,23 @@
 from pathlib import Path
 
 import dash_mantine_components as dmc
+from dash import html
+from dash_iconify import DashIconify
 
 from layout import (
     APP_TITLE,
+    ASSIGN_BUTTON_TYPE,
+    ASSIGN_DATE_ID,
+    ASSIGN_MODAL_ID,
+    ASSIGN_STATUS_ID,
+    BOARD_ID,
+    UNASSIGNED_ICON,
     create_application_card,
+    create_board,
     create_group_column,
     create_layout,
 )
-from utils.applications import GROUPS, PLANNED, SENT, group_by_status
+from utils.applications import GROUPS, PLANNED, SENT, STATUS_OPTIONS, group_by_status
 
 TEST_DATA = Path(__file__).parent.parent / "test_data"
 
@@ -28,12 +37,12 @@ def find_all(component, component_type) -> list:
 
 def test_create_layout_returns_mantine_provider():
     # KOMMENTAR
-    assert isinstance(create_layout(TEST_DATA, {}), dmc.MantineProvider)
+    assert isinstance(create_layout(TEST_DATA), dmc.MantineProvider)
 
 
 def test_create_layout_contains_title_and_path():
     # KOMMENTAR
-    layout_text = str(create_layout(TEST_DATA, {}))
+    layout_text = str(create_layout(TEST_DATA))
     assert APP_TITLE in layout_text
     assert str(TEST_DATA) in layout_text
 
@@ -60,27 +69,68 @@ def test_create_group_column_without_applications_has_no_cards():
     assert find_all(create_group_column(PLANNED, []), dmc.Card) == []
 
 
-def test_create_layout_shows_all_dummy_applications():
+def test_create_board_shows_all_dummy_applications():
     # KOMMENTAR
-    layout = create_layout(TEST_DATA, group_by_status(TEST_DATA))
+    board = create_board(group_by_status(TEST_DATA))
     card_names = sorted(
         text.children
-        for card in find_all(layout, dmc.Card)
+        for card in find_all(board, dmc.Card)
         for text in find_all(card, dmc.Text)
     )
     assert card_names == [
         "Beispiel-GmbH",
         "Fiktiv-Software-KG",
         "Muster-AG",
+        "Neustart-Technik-UG",
         "Platzhalter-Solutions",
     ]
 
 
-def test_create_layout_has_three_columns_even_with_missing_groups():
+def test_create_board_has_three_columns_even_with_missing_groups():
     # KOMMENTAR
-    layout = create_layout(TEST_DATA, {SENT: [{"name": "Muster-AG"}]})
-    grids = find_all(layout, dmc.SimpleGrid)
-    assert len(grids) == 1
-    assert len(grids[0].children) == len(GROUPS)
-    titles = [title.children for title in find_all(grids[0], dmc.Title)]
+    board = create_board({SENT: [{"name": "Muster-AG"}]})
+    assert isinstance(board, dmc.SimpleGrid)
+    assert len(board.children) == len(GROUPS)
+    titles = [title.children for title in find_all(board, dmc.Title)]
     assert titles == [group.title() for group in GROUPS]
+
+
+def test_create_layout_has_empty_board_container():
+    # KOMMENTAR
+    layout = create_layout(TEST_DATA)
+    boards = [div for div in find_all(layout, html.Div) if div.id == BOARD_ID]
+    assert len(boards) == 1
+    assert boards[0].children is None
+    assert find_all(layout, dmc.Card) == []
+
+
+def test_unassigned_card_is_green_with_action_icon():
+    # KOMMENTAR
+    card = create_application_card({"name": "Neu-GmbH", "unassigned": True})
+    icons = find_all(card, dmc.ActionIcon)
+    assert card.bg.startswith("green")
+    assert [text.children for text in find_all(card, dmc.Text)] == ["Neu-GmbH"]
+    assert len(icons) == 1
+    assert icons[0].id == {"type": ASSIGN_BUTTON_TYPE, "name": "Neu-GmbH"}
+    assert find_all(icons[0], DashIconify)[0].icon == UNASSIGNED_ICON
+
+
+def test_assigned_card_has_no_action_icon():
+    # KOMMENTAR
+    card = create_application_card({"name": "Muster-AG", "status": "versendet"})
+    assert find_all(card, dmc.ActionIcon) == []
+
+
+def test_create_layout_has_closed_modal_with_required_fields():
+    # KOMMENTAR
+    layout = create_layout(TEST_DATA)
+    modals = find_all(layout, dmc.Modal)
+    status_inputs = find_all(layout, dmc.Autocomplete)
+    date_inputs = find_all(layout, dmc.DatePickerInput)
+    assert [modal.id for modal in modals] == [ASSIGN_MODAL_ID]
+    assert modals[0].opened is False
+    assert [status.id for status in status_inputs] == [ASSIGN_STATUS_ID]
+    assert status_inputs[0].required is True
+    assert status_inputs[0].data == list(STATUS_OPTIONS)
+    assert [date_input.id for date_input in date_inputs] == [ASSIGN_DATE_ID]
+    assert date_inputs[0].required is True

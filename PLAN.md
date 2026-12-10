@@ -39,3 +39,47 @@ App im Browser prüfen (User)
 Tests für group_by_status und das neue Layout
 drei weitere Dummy-Bewerbungen in test_data/ anlegen (Status versendet und archiviert)
 test_list_applications_finds_dummy an die neuen Dummys anpassen
+
+## Step 6
+Bewerbungen ohne info.json erkennen und über die App zuordnen
+dash-iconify in requirements.txt aufnehmen (mit gepinnter Version) und in .venv installieren (User)
+storage.py: has_info(base_path, name) und save_info(base_path, name, info), erster Schreibzugriff
+group_by_status: Ordner ohne info.json stürzen nicht mehr ab, sondern landen in "archiviert/sonstige"
+und werden als nicht zugeordnet markiert, z. B. mit {"name": ..., "unassigned": True}
+layout.py: nicht zugeordnete Bewerbungen als grüne dmc.Card mit dmc.ActionIcon
+und DashIconify-Icon "fluent-mdl2:alert-settings"
+Klick auf das ActionIcon öffnet ein dmc.Modal mit Status (dmc.Select) und Datum (dmc.DatePickerInput)
+Status und Datum sind Pflichtfelder, Datum wird als TT.MM.JJJJ gespeichert
+Speichern schreibt die info.json über save_info
+Board wird nicht mehr nur beim Start gebaut: create_layout liefert das Gerüst mit leerem Board-Container,
+ein Callback rendert das Board, beim Start und nach jedem Speichern
+callbacks.py im Root für alle Callbacks
+test_data/: weitere Dummy-Bewerbung ohne info.json anlegen
+Tests: has_info und save_info (mit tmp_path), nicht zugeordnete Bewerbungen in group_by_status,
+grüne Karte im Layout, Speicher-Callback
+bestehende Tests an den neuen Dummy anpassen
+ruff check und ruff format
+App im Browser prüfen (User)
+
+## Step 7
+Karten aufklappbar machen, nur lesend, über dmc.Accordion statt eigenem Klick-Callback
+layout.py: jede zugeordnete Bewerbung bleibt eine dmc.Card, darin ein dmc.Accordion mit genau einem
+dmc.AccordionItem (value=name), jede Karte klappt unabhängig auf
+dmc.AccordionControl zeigt den Namen, dmc.AccordionPanel zeigt Status, Datum und einen klickbaren Link
+zur Stellenanzeige (dmc.Anchor, öffnet in neuem Tab)
+Abstände und Trennlinie des Accordions so anpassen, dass zugeordnete und grüne Karten gleich hoch sind
+Links ohne http:// oder https:// bekommen https:// vorangestellt, sonst wären sie relativ zur App
+fehlende Felder (z. B. kein Link nach dem Zuordnen in Step 6) werden als "–" angezeigt, kein Absturz
+nicht zugeordnete Karten bleiben wie in Step 6 (grüne dmc.Card mit ActionIcon, ohne Accordion)
+create_group_column und create_board bleiben unverändert
+keine neuen Callbacks: Auf- und Zuklappen übernimmt Mantine, aufgeklappt bleibt beim Neu-Rendern
+des Boards nicht erhalten
+Tests: Karte enthält ein Accordion mit genau einem Item, Inhalt des Panels (Status, Datum, Link mit Ziel
+und neuem Tab), https:// wird ergänzt, fehlende Felder, nicht zugeordnete Karten ohne Accordion
+bestehende Layout-Tests nur anpassen, wo sie am neuen Karteninhalt scheitern
+ruff check und ruff format
+App im Browser prüfen (User)
+
+## Step 8 (vorgemerkt)
+Status einer Bewerbung über die Karte ändern, Karte wandert danach in die passende Spalte
+Modal und save_info aus Step 6 wiederverwenden
