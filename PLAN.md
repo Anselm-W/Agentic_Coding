@@ -35,7 +35,7 @@ bewusst keine Tests, die kommen in Step 5
 ruff check und ruff format
 App im Browser prüfen (User)
 
-## Step 5 (vorgemerkt)
+## Step 5
 Tests für group_by_status und das neue Layout
-zwei weitere Dummy-Bewerbungen in test_data/ anlegen (Status versendet und archiviert)
+drei weitere Dummy-Bewerbungen in test_data/ anlegen (Status versendet und archiviert)
 test_list_applications_finds_dummy an die neuen Dummys anpassen

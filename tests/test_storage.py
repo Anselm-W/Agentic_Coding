@@ -16,7 +16,12 @@ TEST_INFO = {
 
 def test_list_applications_finds_dummy():
     # testet list_applications mit der dummy datei
-    assert list_applications(TEST_DATA) == ["Beispiel-GmbH"]
+    assert list_applications(TEST_DATA) == [
+        "Beispiel-GmbH",
+        "Fiktiv-Software-KG",
+        "Muster-AG",
+        "Platzhalter-Solutions",
+    ]
 
 
 def test_load_dummy_info():
