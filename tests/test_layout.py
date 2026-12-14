@@ -12,6 +12,9 @@ from layout import (
     ASSIGN_MODAL_ID,
     ASSIGN_STATUS_ID,
     BOARD_ID,
+    COPY_BADGE_ID,
+    COPY_BADGE_TEXT,
+    COPY_NOTICE,
     MISSING_VALUE,
     UNASSIGNED_ICON,
     create_application_card,
@@ -48,6 +51,25 @@ def test_create_layout_contains_title_and_path():
     layout_text = str(create_layout(TEST_DATA))
     assert APP_TITLE in layout_text
     assert str(TEST_DATA) in layout_text
+
+
+def test_create_layout_without_copy_has_no_copy_notice():
+    # KOMMENTAR
+    layout = create_layout(TEST_DATA)
+    assert find_all(layout, dmc.Badge) == []
+    assert COPY_NOTICE not in str(layout)
+
+
+def test_create_layout_with_copy_shows_badge_notice_and_original_path():
+    # KOMMENTAR
+    layout = create_layout("/tmp/bewerbungen_kopie_xyz/test_data", copy_of=TEST_DATA)
+    layout_text = str(layout)
+    badges = find_all(layout, dmc.Badge)
+    assert [badge.id for badge in badges] == [COPY_BADGE_ID]
+    assert badges[0].children == COPY_BADGE_TEXT
+    assert COPY_NOTICE in layout_text
+    assert f"Datenordner: {TEST_DATA}" in layout_text
+    assert "bewerbungen_kopie_xyz" not in layout_text
 
 
 def test_create_application_card_shows_name():

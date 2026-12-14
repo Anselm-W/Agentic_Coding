@@ -18,6 +18,13 @@ ASSIGN_NAME_ID = "assign-name"
 ASSIGN_STATUS_ID = "assign-status"
 ASSIGN_DATE_ID = "assign-date"
 ASSIGN_SAVE_ID = "assign-save"
+PAGE_BACKGROUND = "gray.2"
+COPY_COLOR = "orange"
+COPY_BADGE_ID = "copy-badge"
+COPY_BADGE_TEXT = "Arbeitskopie"
+COPY_NOTICE = (
+    "Änderungen landen in einer temporären Kopie und werden beim Beenden verworfen."
+)
 MISSING_VALUE = "–"
 LINK_SCHEMES = ("http://", "https://")
 ACCORDION_STYLES = {
@@ -125,7 +132,8 @@ def create_group_column(group: str, applications: list[dict]) -> dmc.Paper:
         ),
         bg=f"{color}.1",
         p="md",
-        radius="md",
+        radius=0,
+        withBorder=True,
     )
 
 
@@ -164,19 +172,43 @@ def create_assign_modal() -> dmc.Modal:
     )
 
 
-def create_layout(data_path: str | Path) -> dmc.MantineProvider:
+def create_header(data_path: str | Path, copy_of: str | Path | None) -> dmc.Stack:
+    # KOMMENTAR
+    title_row = [dmc.Title(APP_TITLE, order=1)]
+    lines = [dmc.Text(f"Datenordner: {copy_of or data_path}", c="dimmed")]
+    if copy_of is not None:
+        title_row.append(
+            dmc.Badge(COPY_BADGE_TEXT, id=COPY_BADGE_ID, color=COPY_COLOR, size="lg")
+        )
+        lines.append(dmc.Text(COPY_NOTICE, c=f"{COPY_COLOR}.8", size="sm"))
+    return dmc.Stack([dmc.Group(title_row, gap="md"), *lines], gap=4)
+
+
+def create_layout(
+    data_path: str | Path, copy_of: str | Path | None = None
+) -> dmc.MantineProvider:
     # Layout der App erstellen
     return dmc.MantineProvider(
-        dmc.Container(
-            [
-                dmc.Title(APP_TITLE, order=1),
-                dmc.Text(f"Datenordner: {data_path}", c="dimmed", mb="md"),
-                html.Div(id=BOARD_ID),
-                create_assign_modal(),
-                dcc.Store(id=BOARD_REFRESH_ID, data=0),
-                dcc.Store(id=ASSIGN_NAME_ID),
-            ],
-            size="lg",
-            py="md",
+        dmc.Box(
+            dmc.Container(
+                dmc.Paper(
+                    [
+                        create_header(data_path, copy_of),
+                        dmc.Divider(my="md"),
+                        html.Div(id=BOARD_ID),
+                        create_assign_modal(),
+                        dcc.Store(id=BOARD_REFRESH_ID, data=0),
+                        dcc.Store(id=ASSIGN_NAME_ID),
+                    ],
+                    withBorder=True,
+                    shadow="md",
+                    radius=0,
+                    p="xl",
+                ),
+                size="lg",
+            ),
+            bg=PAGE_BACKGROUND,
+            mih="100vh",
+            py="xl",
         )
     )

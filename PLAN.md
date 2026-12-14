@@ -92,6 +92,7 @@ Startoption --copy: App arbeitet auf einer temporären Kopie des Datenordners, d
 launch_app.py: --copy per argparse (store_true), Kopie über tempfile.TemporaryDirectory und shutil.copytree,
 keine neuen Abhängigkeiten
 temporärer Ordner wird beim normalen Beenden automatisch gelöscht
+optisch: Hintergrund und Rahmen damit die App etwas professioneller wirkt
 Oberfläche zeigt an, dass auf einer Kopie gearbeitet wird
 Tests: Einlesen von --copy, Kopie ist vollständig, Änderungen an der Kopie lassen das Original unverändert
 ruff check und ruff format
