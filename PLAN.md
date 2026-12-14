@@ -48,15 +48,22 @@ group_by_status: Ordner ohne info.json stürzen nicht mehr ab, sondern landen in
 und werden als nicht zugeordnet markiert, z. B. mit {"name": ..., "unassigned": True}
 layout.py: nicht zugeordnete Bewerbungen als grüne dmc.Card mit dmc.ActionIcon
 und DashIconify-Icon "fluent-mdl2:alert-settings"
-Klick auf das ActionIcon öffnet ein dmc.Modal mit Status (dmc.Select) und Datum (dmc.DatePickerInput)
+Klick auf das ActionIcon öffnet ein dmc.Modal mit Status (dmc.Autocomplete) und Datum (dmc.DatePickerInput)
+Status: Vorschläge geplant, versendet, archiviert, eigene Werte erlaubt (landen in "archiviert/sonstige"),
+Leerzeichen am Rand werden entfernt
+(dmc.Select mit creatable gibt es seit dmc 0.14 nicht mehr)
+Datum ist beim Öffnen mit dem heutigen Datum vorbelegt
 Status und Datum sind Pflichtfelder, Datum wird als TT.MM.JJJJ gespeichert
 Speichern schreibt die info.json über save_info
+list_applications: nur Unterordner mit CV.tex gelten als Bewerbung, alle anderen Ordner werden ignoriert
+Cv.tex und Cv.pdf in test_data/ und CLAUDE.md auf CV.tex und CV.pdf umbenannt
 Board wird nicht mehr nur beim Start gebaut: create_layout liefert das Gerüst mit leerem Board-Container,
 ein Callback rendert das Board, beim Start und nach jedem Speichern
 callbacks.py im Root für alle Callbacks
 test_data/: weitere Dummy-Bewerbung ohne info.json anlegen
 Tests: has_info und save_info (mit tmp_path), nicht zugeordnete Bewerbungen in group_by_status,
-grüne Karte im Layout, Speicher-Callback
+grüne Karte im Layout, Speicher-Callback, eigener Status, vorbelegtes Datum,
+Ordner ohne CV.tex werden ignoriert
 bestehende Tests an den neuen Dummy anpassen
 ruff check und ruff format
 App im Browser prüfen (User)
@@ -80,6 +87,16 @@ bestehende Layout-Tests nur anpassen, wo sie am neuen Karteninhalt scheitern
 ruff check und ruff format
 App im Browser prüfen (User)
 
-## Step 8 (vorgemerkt)
+## Step 8
+Startoption --copy: App arbeitet auf einer temporären Kopie des Datenordners, das Original bleibt unverändert
+launch_app.py: --copy per argparse (store_true), Kopie über tempfile.TemporaryDirectory und shutil.copytree,
+keine neuen Abhängigkeiten
+temporärer Ordner wird beim normalen Beenden automatisch gelöscht
+Oberfläche zeigt an, dass auf einer Kopie gearbeitet wird
+Tests: Einlesen von --copy, Kopie ist vollständig, Änderungen an der Kopie lassen das Original unverändert
+ruff check und ruff format
+App im Browser prüfen (User)
+
+## Step 9 (vorgemerkt)
 Status einer Bewerbung über die Karte ändern, Karte wandert danach in die passende Spalte
 Modal und save_info aus Step 6 wiederverwenden

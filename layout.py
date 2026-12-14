@@ -18,19 +18,76 @@ ASSIGN_NAME_ID = "assign-name"
 ASSIGN_STATUS_ID = "assign-status"
 ASSIGN_DATE_ID = "assign-date"
 ASSIGN_SAVE_ID = "assign-save"
+MISSING_VALUE = "–"
+LINK_SCHEMES = ("http://", "https://")
+ACCORDION_STYLES = {
+    "item": {"borderBottom": "none"},
+    "control": {
+        "paddingInline": 0,
+        "minHeight": "calc(1.75rem * var(--mantine-scale))",
+    },
+    "label": {"paddingBlock": 0},
+    "content": {"paddingInline": 0, "paddingBottom": 0},
+}
 
 
 def create_application_card(application: dict) -> dmc.Card:
     # dmc.Card für eine Bewerbung erstellen
     if application.get("unassigned"):
         return create_unassigned_card(application["name"])
+    return create_assigned_card(application)
+
+
+def create_assigned_card(application: dict) -> dmc.Card:
+    # KOMMENTAR
+    name = application["name"]
     return dmc.Card(
-        dmc.Text(application["name"], fw=500),
+        dmc.Accordion(
+            dmc.AccordionItem(
+                [
+                    dmc.AccordionControl(dmc.Text(name, fw=500)),
+                    dmc.AccordionPanel(create_application_details(application)),
+                ],
+                value=name,
+            ),
+            styles=ACCORDION_STYLES,
+        ),
         withBorder=True,
         shadow="sm",
         radius="md",
         padding="sm",
     )
+
+
+def create_application_details(application: dict) -> dmc.Stack:
+    # KOMMENTAR
+    return dmc.Stack(
+        [
+            create_detail_row("Status", application.get("status") or MISSING_VALUE),
+            create_detail_row("Datum", application.get("applied_on") or MISSING_VALUE),
+            create_detail_row("Link", create_link(application.get("link"))),
+        ],
+        gap=4,
+    )
+
+
+def create_detail_row(label: str, value) -> dmc.Text:
+    # KOMMENTAR
+    return dmc.Text([f"{label}: ", value], size="sm")
+
+
+def create_link(link: str | None) -> dmc.Anchor | str:
+    # KOMMENTAR
+    if not link:
+        return MISSING_VALUE
+    return dmc.Anchor(link, href=normalize_link(link), target="_blank", size="sm")
+
+
+def normalize_link(link: str) -> str:
+    # KOMMENTAR
+    if link.lower().startswith(LINK_SCHEMES):
+        return link
+    return f"https://{link}"
 
 
 def create_unassigned_card(name: str) -> dmc.Card:

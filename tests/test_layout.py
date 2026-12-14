@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import dash_mantine_components as dmc
+import pytest
 from dash import html
 from dash_iconify import DashIconify
 
@@ -11,11 +12,13 @@ from layout import (
     ASSIGN_MODAL_ID,
     ASSIGN_STATUS_ID,
     BOARD_ID,
+    MISSING_VALUE,
     UNASSIGNED_ICON,
     create_application_card,
     create_board,
     create_group_column,
     create_layout,
+    normalize_link,
 )
 from utils.applications import GROUPS, PLANNED, SENT, STATUS_OPTIONS, group_by_status
 
@@ -51,7 +54,7 @@ def test_create_application_card_shows_name():
     # KOMMENTAR
     card = create_application_card({"name": "Muster-AG", "status": "versendet"})
     assert isinstance(card, dmc.Card)
-    assert [text.children for text in find_all(card, dmc.Text)] == ["Muster-AG"]
+    assert find_all(card, dmc.Text)[0].children == "Muster-AG"
 
 
 def test_create_group_column_has_title_and_one_card_per_application():
@@ -73,9 +76,7 @@ def test_create_board_shows_all_dummy_applications():
     # KOMMENTAR
     board = create_board(group_by_status(TEST_DATA))
     card_names = sorted(
-        text.children
-        for card in find_all(board, dmc.Card)
-        for text in find_all(card, dmc.Text)
+        find_all(card, dmc.Text)[0].children for card in find_all(board, dmc.Card)
     )
     assert card_names == [
         "Beispiel-GmbH",
@@ -134,3 +135,82 @@ def test_create_layout_has_closed_modal_with_required_fields():
     assert status_inputs[0].data == list(STATUS_OPTIONS)
     assert [date_input.id for date_input in date_inputs] == [ASSIGN_DATE_ID]
     assert date_inputs[0].required is True
+
+
+def detail_rows(card) -> list:
+    # KOMMENTAR
+    panel = find_all(card, dmc.AccordionPanel)[0]
+    return [row.children for row in find_all(panel, dmc.Text)]
+
+
+def test_assigned_card_has_accordion_with_one_item():
+    # KOMMENTAR
+    card = create_application_card({"name": "Muster-AG", "status": "versendet"})
+    items = find_all(card, dmc.AccordionItem)
+    controls = find_all(card, dmc.AccordionControl)
+    assert len(find_all(card, dmc.Accordion)) == 1
+    assert len(items) == 1
+    assert items[0].value == "Muster-AG"
+    assert find_all(controls[0], dmc.Text)[0].children == "Muster-AG"
+
+
+def test_assigned_card_panel_shows_status_date_and_link():
+    # KOMMENTAR
+    card = create_application_card(
+        {
+            "name": "Muster-AG",
+            "status": "versendet",
+            "applied_on": "02.11.2026",
+            "link": "muster-ag-jobs.example",
+        }
+    )
+    rows = detail_rows(card)
+    anchors = find_all(card, dmc.Anchor)
+    assert rows[0] == ["Status: ", "versendet"]
+    assert rows[1] == ["Datum: ", "02.11.2026"]
+    assert rows[2][0] == "Link: "
+    assert len(anchors) == 1
+    assert anchors[0].children == "muster-ag-jobs.example"
+    assert anchors[0].href == "https://muster-ag-jobs.example"
+    assert anchors[0].target == "_blank"
+
+
+@pytest.mark.parametrize(
+    ("link", "expected"),
+    [
+        ("muster.example", "https://muster.example"),
+        ("www.muster.example/job?id=1", "https://www.muster.example/job?id=1"),
+        ("http://muster.example", "http://muster.example"),
+        ("https://muster.example", "https://muster.example"),
+        ("HTTPS://muster.example", "HTTPS://muster.example"),
+    ],
+)
+def test_normalize_link(link, expected):
+    # KOMMENTAR
+    assert normalize_link(link) == expected
+
+
+def test_assigned_card_without_link_shows_dash():
+    # KOMMENTAR
+    card = create_application_card(
+        {"name": "Neustart-Technik-UG", "status": "geplant", "applied_on": "14.12.2026"}
+    )
+    assert detail_rows(card)[2] == ["Link: ", MISSING_VALUE]
+    assert find_all(card, dmc.Anchor) == []
+
+
+def test_assigned_card_without_any_fields_shows_dashes():
+    # KOMMENTAR
+    card = create_application_card({"name": "Leer-GmbH", "link": ""})
+    assert detail_rows(card) == [
+        ["Status: ", MISSING_VALUE],
+        ["Datum: ", MISSING_VALUE],
+        ["Link: ", MISSING_VALUE],
+    ]
+
+
+def test_unassigned_card_has_no_accordion():
+    # KOMMENTAR
+    card = create_application_card({"name": "Neu-GmbH", "unassigned": True})
+    assert find_all(card, dmc.Accordion) == []
+    assert find_all(card, dmc.AccordionItem) == []
