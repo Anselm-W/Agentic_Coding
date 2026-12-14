@@ -8,6 +8,7 @@ OTHER = "archiviert/sonstige"
 GROUPS = (PLANNED, SENT, OTHER)
 ARCHIVED = "archiviert"
 STATUS_OPTIONS = (PLANNED, SENT, ARCHIVED)
+FOCUS_OPTIONS = ("Physik", "Software")
 
 
 def group_by_status(base_path: str | Path) -> dict[str, list[dict]]:

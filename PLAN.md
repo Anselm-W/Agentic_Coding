@@ -98,6 +98,50 @@ Tests: Einlesen von --copy, Kopie ist vollständig, Änderungen an der Kopie las
 ruff check und ruff format
 App im Browser prüfen (User)
 
-## Step 9 (vorgemerkt)
-Status einer Bewerbung über die Karte ändern, Karte wandert danach in die passende Spalte
-Modal und save_info aus Step 6 wiederverwenden
+## Step 9
+Neue Bewerbung über einen Button anlegen, CV und Anschreiben kommen aus einer Vorlage
+layout.py: Button "Neue Bewerbung" oben rechts im Kopfbereich, öffnet ein dmc.Modal
+Modal: Name (dmc.TextInput), Link (dmc.TextInput), Schwerpunkt (dmc.SegmentedControl mit
+Physik und Software, Physik vorausgewählt), Speichern-Button
+Name und Link sind Pflichtfelder, Leerzeichen am Rand werden entfernt
+Name wird zum Ordnernamen: Leerzeichen werden zu Bindestrichen, / und \ sowie ein führender Punkt
+werden mit Fehlermeldung abgelehnt, ebenso ein bereits vorhandener Name
+automatisch gesetzt: Status "geplant", heutiges Datum (TT.MM.JJJJ); Schwerpunkt wird als "focus"
+in info.json gespeichert; priority wird nicht gesetzt (Karte steht unten in der Spalte)
+Vorlagen liegen im Datenordner unter _vorlagen/Physik/ und _vorlagen/Software/,
+jeweils mit CV.tex und Anschreiben.tex; echte Vorlagen nie ins Repo
+storage.py: create_application legt den Ordner an, kopiert CV.tex und Anschreiben.tex aus der
+Vorlage und schreibt info.json über save_info
+fehlt die Vorlage, wird nichts angelegt und das Modal zeigt eine Fehlermeldung
+nach dem Speichern schließt das Modal und das Board wird neu gerendert (wie in Step 6)
+test_data/: Dummy-Vorlagen in _vorlagen/Physik/ und _vorlagen/Software/
+Tests: create_application (mit tmp_path), Namensregeln, Pflichtfelder, doppelter Name,
+fehlende Vorlage, Speicher-Callback, _vorlagen erscheint nicht als Bewerbung
+ruff check und ruff format
+App im Browser prüfen (User)
+
+## Step 10
+Aktionszeile im Accordion: Bewerbung bearbeiten und Ordner auf dem Gerät öffnen
+layout.py: im dmc.AccordionPanel unter Status, Datum und Link ein grauer dmc.Divider, darunter
+rechtsbündig zwei dmc.ActionIcon (variant="subtle", mit dmc.Tooltip):
+"Bearbeiten" mit energy-icons:gear-48-bold, "Ordner öffnen" mit energy-icons:folder-20
+nicht zugeordnete (grüne) Karten bleiben unverändert: erst zuordnen, dann bearbeiten
+Bearbeiten öffnet ein eigenes dmc.Modal "Bewerbung bearbeiten: <Name>", vorbefüllt mit den aktuellen Werten:
+Status (dmc.Autocomplete wie in Step 6, Pflicht), Datum (dmc.DatePickerInput, Pflicht),
+Link (dmc.TextInput, optional, leer entfernt den Link),
+Priorität (dmc.SegmentedControl: 1 = akar-icons:arrow-up-thick, 2 = "–", 3 = akar-icons:arrow-down-thick;
+ohne gespeicherte priority ist 2 vorausgewählt), Schwerpunkt (dmc.SegmentedControl Physik/Software,
+ohne gespeicherten Schwerpunkt nichts vorausgewählt)
+Name ist nicht änderbar (kein Umbenennen des Ordners); Schwerpunkt ändern tauscht nicht die .tex-Dateien
+Speichern liest die info.json, überschreibt nur die Felder des Modals, alle anderen Felder bleiben erhalten
+nach dem Speichern schließt das Modal, das Board wird neu gerendert, die Karte wandert in die passende Spalte
+Ordner öffnen: Callback öffnet den Ordner im Dateimanager des Systems, nur für Namen aus list_applications
+storage.py: get_application_path liefert den Ordnerpfad einer Bewerbung
+utils/system.py: open_folder(path) für Linux (xdg-open), macOS (open) und Windows (os.startfile),
+nur Standardbibliothek; funktioniert nur, weil App und Browser auf demselben Rechner laufen
+Tests: Aktionszeile mit beiden Icons, grüne Karten ohne Aktionszeile, Vorbefüllung des Modals,
+Speichern behält unbekannte Felder, Pflichtfelder, leerer Link, Priorität als Zahl gespeichert,
+open_folder je System (mit monkeypatch, es öffnet sich kein echter Dateimanager),
+unbekannter Name wird nicht geöffnet
+ruff check und ruff format
+App im Browser prüfen (User)

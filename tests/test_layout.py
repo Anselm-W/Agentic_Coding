@@ -16,6 +16,11 @@ from layout import (
     COPY_BADGE_TEXT,
     COPY_NOTICE,
     MISSING_VALUE,
+    NEW_BUTTON_ID,
+    NEW_FOCUS_ID,
+    NEW_LINK_ID,
+    NEW_MODAL_ID,
+    NEW_NAME_ID,
     UNASSIGNED_ICON,
     create_application_card,
     create_board,
@@ -23,7 +28,14 @@ from layout import (
     create_layout,
     normalize_link,
 )
-from utils.applications import GROUPS, PLANNED, SENT, STATUS_OPTIONS, group_by_status
+from utils.applications import (
+    FOCUS_OPTIONS,
+    GROUPS,
+    PLANNED,
+    SENT,
+    STATUS_OPTIONS,
+    group_by_status,
+)
 
 TEST_DATA = Path(__file__).parent.parent / "test_data"
 
@@ -150,8 +162,8 @@ def test_create_layout_has_closed_modal_with_required_fields():
     modals = find_all(layout, dmc.Modal)
     status_inputs = find_all(layout, dmc.Autocomplete)
     date_inputs = find_all(layout, dmc.DatePickerInput)
-    assert [modal.id for modal in modals] == [ASSIGN_MODAL_ID]
-    assert modals[0].opened is False
+    assert [modal.id for modal in modals] == [ASSIGN_MODAL_ID, NEW_MODAL_ID]
+    assert all(modal.opened is False for modal in modals)
     assert [status.id for status in status_inputs] == [ASSIGN_STATUS_ID]
     assert status_inputs[0].required is True
     assert status_inputs[0].data == list(STATUS_OPTIONS)
@@ -236,3 +248,27 @@ def test_unassigned_card_has_no_accordion():
     card = create_application_card({"name": "Neu-GmbH", "unassigned": True})
     assert find_all(card, dmc.Accordion) == []
     assert find_all(card, dmc.AccordionItem) == []
+
+
+def test_create_layout_has_new_application_button():
+    # KOMMENTAR
+    buttons = find_all(create_layout(TEST_DATA), dmc.Button)
+    assert NEW_BUTTON_ID in [button.id for button in buttons]
+
+
+def test_new_modal_has_required_name_and_link():
+    # KOMMENTAR
+    inputs = {
+        text_input.id: text_input
+        for text_input in find_all(create_layout(TEST_DATA), dmc.TextInput)
+    }
+    assert set(inputs) == {NEW_NAME_ID, NEW_LINK_ID}
+    assert all(text_input.required is True for text_input in inputs.values())
+
+
+def test_new_modal_focus_defaults_to_first_option():
+    # KOMMENTAR
+    controls = find_all(create_layout(TEST_DATA), dmc.SegmentedControl)
+    assert [control.id for control in controls] == [NEW_FOCUS_ID]
+    assert controls[0].data == list(FOCUS_OPTIONS)
+    assert controls[0].value == FOCUS_OPTIONS[0]
