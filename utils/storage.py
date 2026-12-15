@@ -28,12 +28,12 @@ def load_info(base_path: str | Path, name: str) -> dict:
 
 
 def has_info(base_path: str | Path, name: str) -> bool:
-    # KOMMENTAR
+    # Checkt ob eine Bewerbung info.json enthält
     return (Path(base_path) / name / INFO_FILE).is_file()
 
 
 def save_info(base_path: str | Path, name: str, info: dict) -> None:
-    # KOMMENTAR
+    # Legt info.json mit Inhalt an
     info_path = Path(base_path) / name / INFO_FILE
     with info_path.open("w", encoding="utf-8") as file:
         json.dump(info, file, ensure_ascii=False, indent=2)
@@ -47,17 +47,17 @@ def load_notes(base_path: str | Path, name: str) -> str:
 
 
 def application_exists(base_path: str | Path, name: str) -> bool:
-    # KOMMENTAR
+    # Checkt ob ein Bewerbungsordner existiert
     return (Path(base_path) / name).exists()
 
 
 def get_template_path(base_path: str | Path, template: str) -> Path:
-    # KOMMENTAR
+    # Gibt den Pfad zum Template
     return Path(base_path) / TEMPLATES_DIR / template
 
 
 def has_template(base_path: str | Path, template: str) -> bool:
-    # KOMMENTAR
+    # Checkt ob alle Templates vorhanden sind
     template_path = get_template_path(base_path, template)
     return all((template_path / file_name).is_file() for file_name in TEMPLATE_FILES)
 
@@ -65,7 +65,7 @@ def has_template(base_path: str | Path, template: str) -> bool:
 def create_application(
     base_path: str | Path, name: str, info: dict, template: str
 ) -> None:
-    # KOMMENTAR
+    # Erstellt ein Bewerbungsordner mit einer Vorlage
     if not has_template(base_path, template):
         raise FileNotFoundError(f"Vorlage nicht gefunden: {template}")
     application_path = Path(base_path) / name
