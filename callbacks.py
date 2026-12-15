@@ -42,17 +42,17 @@ NAME_EXISTS_MESSAGE = "Eine Bewerbung mit diesem Namen gibt es schon"
 
 
 def format_date(iso_date: str) -> str:
-    # KOMMENTAR
+    # Datum in festet Format dd.mm.yyyy bringen.
     return date.fromisoformat(iso_date[:10]).strftime(DATE_FORMAT)
 
 
 def render_board(data_path: str | Path):
-    # KOMMENTAR
+    # Wrapper Funktion für create_board und group_by_status
     return create_board(group_by_status(data_path))
 
 
 def prepare_assignment(name: str, today: date) -> tuple:
-    # KOMMENTAR
+    # Bereitet das Zuordnungsmodal für eine neue Bewerbung vor und öffnet es im Callback
     return True, f"Bewerbung zuordnen: {name}", name, "", today.isoformat(), None, None
 
 
@@ -63,7 +63,7 @@ def save_assignment(
     applied_on: str | None,
     refresh: int,
 ) -> tuple:
-    # KOMMENTAR
+    # Speichert die Infos aus dem Modal in eine info.json
     status = (status or "").strip()
     status_error = None if status else REQUIRED_MESSAGE
     date_error = None if applied_on else REQUIRED_MESSAGE
@@ -76,12 +76,12 @@ def save_assignment(
 
 
 def normalize_name(name: str | None) -> str:
-    # KOMMENTAR
+    # Normalisiert Namen mit "-"
     return "-".join((name or "").split())
 
 
 def check_name(data_path: str | Path, name: str) -> str | None:
-    # KOMMENTAR
+    # Checkt ob verbotene Zeichen in Namen sind
     if not name:
         return REQUIRED_MESSAGE
     if any(char in name for char in FORBIDDEN_NAME_CHARS):
@@ -94,7 +94,7 @@ def check_name(data_path: str | Path, name: str) -> str | None:
 
 
 def template_missing_message(focus: str) -> str:
-    # KOMMENTAR
+    # Nachricht bei fehlender Vorlage
     return (
         f"Vorlage fehlt: {TEMPLATES_DIR}/{focus}/ "
         f"mit {CV_FILE} und {COVER_LETTER_FILE} im Datenordner anlegen"
@@ -102,7 +102,7 @@ def template_missing_message(focus: str) -> str:
 
 
 def prepare_new_application() -> tuple:
-    # KOMMENTAR
+    # Bereitet ein Modal für einen neuen Bewerbungsordner vor
     return True, "", "", FOCUS_OPTIONS[0], None, None, None
 
 
@@ -114,7 +114,8 @@ def save_new_application(
     refresh: int,
     today: date,
 ) -> tuple:
-    # KOMMENTAR
+    # Speichert eine neue Bewerbung in einem neuen Ordner ab
+    # mit einer info.json
     name = normalize_name(name)
     link = (link or "").strip()
     name_error = check_name(data_path, name)
@@ -134,13 +135,13 @@ def save_new_application(
 
 
 def register_callbacks(app: Dash, data_path: str | Path) -> None:
-    # KOMMENTAR
+    # Registriert die Callbacks am Anfang von launch_app.py
     @app.callback(
         Output(BOARD_ID, "children"),
         Input(BOARD_REFRESH_ID, "data"),
     )
     def update_board(_refresh):
-        # KOMMENTAR
+        # Updated das Kanban Board, einmal zu Anfang und nach Änderungen
         return render_board(data_path)
 
     @app.callback(
@@ -155,7 +156,7 @@ def register_callbacks(app: Dash, data_path: str | Path) -> None:
         prevent_initial_call=True,
     )
     def open_assign_modal(n_clicks):
-        # KOMMENTAR
+        # Öffnet das Modal zum Bewerbungen zuordnen
         if not any(n_clicks):
             raise PreventUpdate
         return prepare_assignment(ctx.triggered_id["name"], date.today())
@@ -173,7 +174,7 @@ def register_callbacks(app: Dash, data_path: str | Path) -> None:
         prevent_initial_call=True,
     )
     def save_assign_modal(n_clicks, name, status, applied_on, refresh):
-        # KOMMENTAR
+        # Speichert die zugeordnete Bewerbung mit einer info.json
         if not n_clicks or not name:
             raise PreventUpdate
         return save_assignment(data_path, name, status, applied_on, refresh)
@@ -190,7 +191,7 @@ def register_callbacks(app: Dash, data_path: str | Path) -> None:
         prevent_initial_call=True,
     )
     def open_new_modal(_n_clicks):
-        # KOMMENTAR
+        # Öffnet ein Modal für eine neue Bewerbung
         return prepare_new_application()
 
     @app.callback(
@@ -207,7 +208,7 @@ def register_callbacks(app: Dash, data_path: str | Path) -> None:
         prevent_initial_call=True,
     )
     def save_new_modal(n_clicks, name, link, focus, refresh):
-        # KOMMENTAR
+        # Speichert einen neuen Bewerbungsordner mit Eingaben aus dem Modal
         if not n_clicks:
             raise PreventUpdate
         return save_new_application(data_path, name, link, focus, refresh, date.today())
